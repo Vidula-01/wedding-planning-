@@ -261,6 +261,77 @@
             '<span class="login-link">Hi, ' + escapeHtml(data.user.first_name) + '</span>' +
             '<a class="btn-small" href="php/logout.php">Log out</a>';
         }
+
+        /* Apply admin-managed site settings, features & FAQs */
+        if (data.site_settings) {
+          var ss = data.site_settings;
+          if (ss.hero_subtitle) {
+            var heroP = document.querySelector('.hero-text');
+            if (heroP) heroP.textContent = ss.hero_subtitle;
+          }
+          if (ss.announcement_text && ss.announcement_text.trim()) {
+            var bar = document.getElementById('siteAnnouncementBar');
+            if (!bar) {
+              bar = document.createElement('div');
+              bar.id = 'siteAnnouncementBar';
+              bar.style.cssText = 'background:#862947;color:#fff;text-align:center;padding:8px 16px;font-size:13px;font-weight:600;letter-spacing:.01em;';
+              document.body.insertBefore(bar, document.body.firstChild);
+            }
+            bar.textContent = ss.announcement_text.trim();
+          }
+          var companyNav = document.querySelector('.site-footer nav[aria-label="Company"]');
+          if (companyNav) {
+            var mailA = companyNav.querySelector('a[href^="mailto:"]');
+            var telA  = companyNav.querySelector('a[href^="tel:"]');
+            if (mailA && ss.contact_email) {
+              mailA.href = 'mailto:' + ss.contact_email;
+              mailA.textContent = ss.contact_email;
+            }
+            if (telA && ss.contact_phone) {
+              telA.href = 'tel:' + ss.contact_phone.replace(/\s+/g, '');
+              telA.textContent = ss.contact_phone;
+            }
+          }
+          var footP = document.querySelector('.foot-note p');
+          if (footP && (ss.office_location || ss.office_hours)) {
+            footP.innerHTML = escapeHtml(ss.office_location || 'Kandy, Sri Lanka') + '<br>' + escapeHtml(ss.office_hours || 'Weekdays, 9am – 6pm');
+          }
+        }
+
+        if (Array.isArray(data.features)) {
+          var fGrid = document.querySelector('#features .feature-grid');
+          var icons = [
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg>',
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V7l6 4 3-5 3 5 6-4v10z"/><path d="M3 20h18"/></svg>',
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2"/><path d="M15 12h6v9h-6zM15 16h6"/></svg>',
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 19V9"/></svg>',
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-7-9.4A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.6C19 15.4 12 20 12 20z"/></svg>'
+          ];
+          if (fGrid) {
+            fGrid.innerHTML = data.features.map(function (f, i) {
+              return '<article class="feature-card is-in">' +
+                '<span class="feature-icon">' + icons[i % icons.length] + '</span>' +
+                '<h3>' + escapeHtml(f.title) + '</h3>' +
+                '<p>' + escapeHtml(f.description) + '</p>' +
+                '</article>';
+            }).join('');
+          }
+        }
+
+        if (Array.isArray(data.faqs)) {
+          var faqListEl = document.getElementById('faqList');
+          if (faqListEl) {
+            faqListEl.innerHTML = data.faqs.map(function (item) {
+              return '<div class="faq-item is-in">' +
+                '<h3><button type="button" class="faq-q" aria-expanded="false">' +
+                escapeHtml(item.title) +
+                '<span class="faq-mark" aria-hidden="true"></span></button></h3>' +
+                '<div class="faq-a"><p>' + escapeHtml(item.description) + '</p></div>' +
+                '</div>';
+            }).join('');
+          }
+        }
       })
       .catch(function () {
         const el = statsBox.querySelector('[data-stat="couples"]');
