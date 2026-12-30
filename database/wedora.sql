@@ -7,6 +7,9 @@
 -- This file contains the tables used by the current Wedora
 -- project, including:
 --   users
+--   admins
+--   site_settings
+--   site_items
 --   guests
 --   user_sessions
 --   newsletter_subscribers
@@ -48,6 +51,60 @@ CREATE TABLE IF NOT EXISTS users (
 
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
+
+-- ----------------------------------------------------------
+-- ADMINS
+-- ----------------------------------------------------------
+-- Dedicated administrator accounts (separate from couples).
+-- Default admin (admin@wedora.lk / Admin@2026) is seeded
+-- automatically by php/admin_auth.php on first login/visit.
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS admins (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  full_name     VARCHAR(100) NOT NULL,
+  email         VARCHAR(150) NOT NULL,
+  role          ENUM('Super Admin','Moderator') NOT NULL DEFAULT 'Super Admin',
+  password_hash VARCHAR(255) NOT NULL,
+  is_active     TINYINT(1) NOT NULL DEFAULT 1,
+  last_login_at DATETIME NULL,
+  created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_admins_email (email)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
+
+-- ----------------------------------------------------------
+-- SITE SETTINGS & DYNAMIC CONTENT (HOME PAGE)
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key   VARCHAR(80) NOT NULL,
+  setting_value TEXT NULL,
+  updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (setting_key)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS site_items (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  section_type ENUM('feature','faq') NOT NULL DEFAULT 'faq',
+  title        VARCHAR(255) NOT NULL,
+  description  TEXT NOT NULL,
+  sort_order   INT NOT NULL DEFAULT 0,
+  created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (id),
+  KEY idx_site_items_type (section_type, sort_order)
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
