@@ -279,22 +279,23 @@
             }
             bar.textContent = ss.announcement_text.trim();
           }
-          var companyNav = document.querySelector('.site-footer nav[aria-label="Company"]');
-          if (companyNav) {
-            var mailA = companyNav.querySelector('a[href^="mailto:"]');
-            var telA  = companyNav.querySelector('a[href^="tel:"]');
-            if (mailA && ss.contact_email) {
-              mailA.href = 'mailto:' + ss.contact_email;
-              mailA.textContent = ss.contact_email;
-            }
-            if (telA && ss.contact_phone) {
-              telA.href = 'tel:' + ss.contact_phone.replace(/\s+/g, '');
-              telA.textContent = ss.contact_phone;
-            }
+          var mailA = document.getElementById('footerEmail');
+          var telA  = document.getElementById('footerPhone');
+          var locEl = document.getElementById('footerLocation');
+          var hrsEl = document.getElementById('footerHours');
+          if (mailA && ss.contact_email) {
+            mailA.href = 'mailto:' + ss.contact_email;
+            mailA.textContent = ss.contact_email;
           }
-          var footP = document.querySelector('.foot-note p');
-          if (footP && (ss.office_location || ss.office_hours)) {
-            footP.innerHTML = escapeHtml(ss.office_location || 'Kandy, Sri Lanka') + '<br>' + escapeHtml(ss.office_hours || 'Weekdays, 9am – 6pm');
+          if (telA && ss.contact_phone) {
+            telA.href = 'tel:' + ss.contact_phone.replace(/\s+/g, '');
+            telA.textContent = ss.contact_phone;
+          }
+          if (locEl && ss.office_location) {
+            locEl.textContent = ss.office_location;
+          }
+          if (hrsEl && ss.office_hours) {
+            hrsEl.textContent = ss.office_hours;
           }
         }
 
@@ -399,7 +400,101 @@
     });
   })();
 
-  /* ------------------------------------------------ 8. Footer year */
+  /* ------------------------------------------------ 8. Legal modal */
+  (function legalModal() {
+    const backdrop = document.getElementById('legalModal');
+    const titleEl = document.getElementById('legalModalTitle');
+    const bodyEl = document.getElementById('legalModalBody');
+    const closeBtn = document.getElementById('legalModalClose');
+    const dismissBtn = document.getElementById('legalModalDismiss');
+    const triggers = document.querySelectorAll('[data-legal]');
+    if (!backdrop || !triggers.length) return;
+
+    const CONTENT = {
+      privacy: {
+        title: 'Privacy Policy',
+        html:
+          '<p>Your wedding plans are personal. WEDORA collects only the details needed to run your shared account and never sells your data to third parties.</p>' +
+          '<ul class="modal-list">' +
+          '<li><strong>Account Information</strong>We store your name, email address, and a securely hashed password so you and your partner can access your plan.</li>' +
+          '<li><strong>Planning Data</strong>Tasks, budgets, guest lists, and vendor records stay private to the people invited to your wedding workspace.</li>' +
+          '<li><strong>Updates &amp; Contact</strong>If you subscribe to planning tips or write to hello@wedora.lk, we use your email only to reply or send helpful updates.</li>' +
+          '</ul>' +
+          '<p class="modal-foot-text">Questions about your data? Reach us anytime at <a href="mailto:hello@wedora.lk">hello@wedora.lk</a>.</p>'
+      },
+      terms: {
+        title: 'Terms &amp; Conditions',
+        html:
+          '<p>By creating an account or using WEDORA, you agree to use the platform respectfully for personal wedding planning.</p>' +
+          '<ul class="modal-list">' +
+          '<li><strong>Your Account</strong>Keep your login details secure and share workspace access only with people you trust.</li>' +
+          '<li><strong>Free Core Tools</strong>Task checklists, budget tracking, guest management, and vendor lists are provided free for couples.</li>' +
+          '<li><strong>Vendor Agreements</strong>WEDORA helps you organize quotes and contacts; bookings and contracts remain directly between you and your chosen vendors.</li>' +
+          '</ul>' +
+          '<p class="modal-foot-text">We may update these terms occasionally as WEDORA grows. Continued use means you accept the updated terms.</p>'
+      }
+    };
+
+    const panel = backdrop.querySelector('.modal');
+    let lastFocused = null;
+
+    function focusable() {
+      return Array.from(panel.querySelectorAll(
+        'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'
+      ));
+    }
+
+    function open(kind) {
+      const entry = CONTENT[kind];
+      if (!entry) return;
+      lastFocused = document.activeElement;
+      titleEl.innerHTML = entry.title;
+      bodyEl.innerHTML = entry.html;
+      backdrop.hidden = false;
+      document.body.classList.add('modal-open');
+      requestAnimationFrame(function () { backdrop.classList.add('is-open'); });
+      const items = focusable();
+      if (items.length) items[0].focus();
+      document.addEventListener('keydown', onKeydown);
+    }
+
+    function close() {
+      backdrop.classList.remove('is-open');
+      document.body.classList.remove('modal-open');
+      document.removeEventListener('keydown', onKeydown);
+      window.setTimeout(function () { backdrop.hidden = true; }, reduceMotion ? 0 : 240);
+      if (lastFocused) lastFocused.focus();
+    }
+
+    function onKeydown(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    }
+
+    triggers.forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        open(link.getAttribute('data-legal'));
+      });
+    });
+
+    closeBtn.addEventListener('click', close);
+    if (dismissBtn) dismissBtn.addEventListener('click', close);
+    backdrop.addEventListener('mousedown', function (e) {
+      if (e.target === backdrop) close();
+    });
+  })();
+
+  /* ------------------------------------------------ 9. Footer year */
   const yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
